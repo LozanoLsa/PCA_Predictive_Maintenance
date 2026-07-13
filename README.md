@@ -18,7 +18,7 @@ The information was there. It was hiding in the correlation structure between th
 
 Principal Component Analysis does not watch ten charts. It watches the geometry. It compresses ten correlated sensor readings into a low-dimensional **health space** — a map where every motor occupies a position determined by all its signals simultaneously. In that map, a degrading motor does not look like ten slightly elevated readings. It looks like a point drifting steadily away from where healthy motors live.
 
-This project applies PCA to **1,500 motor condition snapshots** from 10 industrial sensors. PC1 — the Mechanical Degradation Axis — captures **55.3% of all variance** in the dataset by itself. It is not a statistical abstraction. It is the degradation trajectory, extracted from the correlation structure of the data. A single number — the **Reliability Index (IR)** — combines reconstruction error (SPE) and distance from the origin (Hotelling T²) into a health score that collapses ten dimensions into one operational decision.
+This project applies PCA to **1,687 motor condition snapshots** from 10 industrial sensors. PC1 — the Mechanical Degradation Axis — captures **54.4% of all variance** in the dataset by itself. It is not a statistical abstraction. It is the degradation trajectory, extracted from the correlation structure of the data. A single number — the **Reliability Index (IR)** — combines reconstruction error (SPE) and distance from the origin (Hotelling T²) into a health score that collapses ten dimensions into one operational decision.
 
 > 📦 **Full Project Pack** — complete dataset, notebook with full outputs,
 > presentation deck (PPTX + PDF), and `app.py` simulator available on
@@ -28,7 +28,7 @@ This project applies PCA to **1,500 motor condition snapshots** from 10 industri
 
 ## 📊 Dataset
 
-**File:** `mtto_data.csv` — 1,500 motor condition snapshots from 10 continuous sensors across three operating states.
+**File:** `mtto_data.csv` — 1,687 motor condition snapshots from 10 continuous sensors across three operating states.
 
 | Column | Unit | Description | PCA Role |
 |--------|------|-------------|----------|
@@ -50,9 +50,9 @@ This project applies PCA to **1,500 motor condition snapshots** from 10 industri
 
 | Status | Count | Share |
 |--------|-------|-------|
-| Normal | 887 | 59.1% |
-| Alert | 460 | 30.7% |
-| Critical | 153 | 10.2% |
+| Normal | 998 | 59.2% |
+| Alert | 517 | 30.6% |
+| Critical | 172 | 10.2% |
 
 **Data Origin — Real-World Source Systems:**
 
@@ -73,13 +73,13 @@ The degradation signature from Normal to Critical state confirms this:
 
 | Sensor | Normal | Critical | Change |
 |--------|--------|---------|--------|
-| Vibration RMS (mm/s) | 2.00 | 6.13 | **+207%** |
-| HF Vibration (g) | 0.35 | 2.08 | **+489%** |
-| Bearing Temp (°C) | 65.0 | 94.1 | **+45%** |
-| Motor Current (A) | 17.2 | 28.7 | **+67%** |
-| Lube Pressure (bar) | 3.70 | 2.04 | **−45%** |
-| Lube Flow (L/min) | 35.0 | 23.8 | **−32%** |
-| Power Factor (%) | 95.3 | 86.1 | **−10%** |
+| Vibration RMS (mm/s) | 1.99 | 6.17 | **+210%** |
+| HF Vibration (g) | 0.36 | 2.09 | **+488%** |
+| Bearing Temp (°C) | 65.0 | 93.8 | **+44%** |
+| Motor Current (A) | 17.3 | 28.6 | **+66%** |
+| Lube Pressure (bar) | 3.69 | 2.05 | **−44%** |
+| Lube Flow (L/min) | 35.0 | 24.0 | **−31%** |
+| Power Factor (%) | 95.4 | 86.0 | **−10%** |
 
 Voltage and speed are effectively constant across status groups — they load onto PC2 and PC3, not onto the mechanical degradation axis PC1.
 
@@ -101,19 +101,19 @@ Running PCA on all 10 components reveals the variance structure:
 
 | Components | Variance Explained | Interpretation |
 |------------|-------------------|----------------|
-| PC1 alone | **55.3%** | The mechanical degradation axis dominates |
-| 3 PCs | **74.9%** | Sufficient for health space visualization and IR |
-| 6 PCs | **92.5%** | Used for SPE reconstruction error computation |
+| PC1 alone | **54.4%** | The mechanical degradation axis dominates |
+| 3 PCs | **74.0%** | Sufficient for health space visualization and IR |
+| 6 PCs | **91.6%** | Used for SPE reconstruction error computation |
 
-PC1 capturing 55.3% in a single component is not a coincidence — it reflects the strong multi-collinearity of the degradation cascade. Vibration, temperature, current, and lubrication all move together because they share the same root cause. PCA found that cause and named it PC1.
+PC1 capturing 54.4% in a single component is not a coincidence — it reflects the strong multi-collinearity of the degradation cascade. Vibration, temperature, current, and lubrication all move together because they share the same root cause. PCA found that cause and named it PC1.
 
 ### Physical Interpretation of Principal Components
 
 | Component | Variance | Physical Interpretation | Key Loadings |
 |-----------|----------|------------------------|--------------|
-| **PC1** | 55.3% | **Mechanical Degradation Axis** | vibration_rms (+0.395), vibration_hf (+0.400), bearing_temp (+0.388), current (+0.363) · lube_pressure (−0.363), power_factor (−0.333), lube_flow (−0.328) |
-| **PC2** | 10.0% | **Electrical Supply Axis** | voltage_v (+0.973) |
-| **PC3** | 9.6% | **Speed Axis** | speed_rpm (+0.918) |
+| **PC1** | 54.4% | **Mechanical Degradation Axis** | vibration_hf (+0.401), vibration_rms (+0.394), bearing_temp (+0.388), current (+0.362) · lube_pressure (−0.360), power_factor (−0.334), lube_flow (−0.328) |
+| **PC2** | 10.0% | **Electrical Supply Axis** | voltage_v (+0.977) |
+| **PC3** | 9.6% | **Speed Axis** | speed_rpm (+0.932) |
 
 PC1 is the model. High PC1 score means: elevated vibration and temperature, reduced lubrication, degraded power factor — the mechanical failure cascade written in one number.
 
@@ -146,28 +146,28 @@ The IR thresholds are not arbitrary — they were calibrated to the known status
 
 | Metric | Value | Interpretation |
 |--------|-------|----------------|
-| **PC1 variance** | 55.3% | Single dominant axis — the mechanical degradation continuum |
-| **3-PC total variance** | 74.9% | Health space captures 3/4 of all sensor information |
-| **SPE UCL (95th pct.)** | 6.77 | Reconstruction error upper control limit |
+| **PC1 variance** | 54.4% | Single dominant axis — the mechanical degradation continuum |
+| **3-PC total variance** | 74.0% | Health space captures 3/4 of all sensor information |
+| **SPE UCL (95th pct.)** | 6.55 | Reconstruction error upper control limit |
 | **T² UCL (95th pct.)** | 9.08 | Mahalanobis distance upper control limit |
-| **IR · Normal motors** | 0.838 ± 0.068 | High and compact — normal operating band is well-defined |
-| **IR · Alert motors** | 0.750 ± 0.090 | Centered in the Alert band — threshold alignment confirmed |
-| **IR · Critical motors** | 0.587 ± 0.089 | Below 0.62 threshold — critical classification confirmed |
+| **IR · Normal motors** | 0.837 ± 0.069 | High and compact — normal operating band is well-defined |
+| **IR · Alert motors** | 0.751 ± 0.088 | Centered in the Alert band — threshold alignment confirmed |
+| **IR · Critical motors** | 0.590 ± 0.088 | Below 0.62 threshold — critical classification confirmed |
 
 **IR Classification Distribution (full dataset):**
 
 | IR Category | Count | Share |
 |-------------|-------|-------|
-| Normal (≥ 0.86) | 420 | 28.0% |
-| Alert (0.74–0.86) | 657 | 43.8% |
-| Severe (0.62–0.74) | 275 | 18.3% |
-| Critical (< 0.62) | 148 | 9.9% |
+| Normal (≥ 0.86) | 471 | 27.9% |
+| Alert (0.74–0.86) | 740 | 43.9% |
+| Severe (0.62–0.74) | 316 | 18.7% |
+| Critical (< 0.62) | 160 | 9.5% |
 
 ---
 
 ## 🔍 The Health Map
 
-The PC1–PC2 projection of 1,500 motor snapshots reveals the structure of motor degradation visually. Normal motors (green) cluster near the origin — low PC1, low reconstruction error. Alert motors (amber) drift rightward along PC1. Critical motors (red) occupy the high-PC1 region, pulled by the degradation cascade: high vibration, high temperature, low lubrication, elevated current.
+The PC1–PC2 projection of 1,687 motor snapshots reveals the structure of motor degradation visually. Normal motors (green) cluster near the origin — low PC1, low reconstruction error. Alert motors (amber) drift rightward along PC1. Critical motors (red) occupy the high-PC1 region, pulled by the degradation cascade: high vibration, high temperature, low lubrication, elevated current.
 
 PC2 (voltage) and PC3 (speed) are orthogonal to degradation — they reflect supply and load conditions that vary independently. A motor can have low PC2 (supply voltage issue) without being mechanically degraded, and vice versa. The three-axis health space captures both dimensions of the problem.
 
@@ -183,7 +183,7 @@ PCA_Predictive_Maintenance/
 └── README.md
 ```
 
-> 📦 **Full Project Pack** — complete dataset (1,500 records), notebook with full outputs,
+> 📦 **Full Project Pack** — complete dataset (1,687 records), notebook with full outputs,
 > presentation deck (PPTX + PDF), and `app.py` simulator available on
 > [Gumroad](https://lozanolsa.gumroad.com).
 
@@ -222,7 +222,7 @@ streamlit run app.py
 
 4. **The IR threshold is a calibration decision, not a discovery.** The thresholds (0.86, 0.74, 0.62) were selected by examining the IR distribution against known status labels. In a real deployment without pre-labeled data, the thresholds would be set by process knowledge — what False Alarm Rate is acceptable, what inspection cost justifies an Alert trigger. The model provides the score; the engineer sets the threshold.
 
-5. **Dimensionality reduction is not information loss — it is information extraction.** Moving from 10 sensors to 3 PCs does not discard 74.9% of the data — it discards 25.1% of variance, most of which is noise and orthogonal variation (voltage supply fluctuations, load changes) that carries no degradation signal. The signal became cleaner, not weaker.
+5. **Dimensionality reduction is not information loss — it is information extraction.** Moving from 10 sensors to 3 PCs does not discard 74.0% of the data — it discards 26.0% of variance, most of which is noise and orthogonal variation (voltage supply fluctuations, load changes) that carries no degradation signal. The signal became cleaner, not weaker.
 
 ---
 
